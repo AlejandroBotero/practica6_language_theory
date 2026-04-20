@@ -1,0 +1,323 @@
+\documentclass[12pt, a4paper]{article}
+
+% ── Packages ──────────────────────────────────────────────────────────────────
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{parskip}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true, linkcolor=blue, citecolor=blue, urlcolor=blue}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{csquotes}
+\usepackage{amsmath}
+\usepackage{fancyhdr}
+
+% ── Header / footer ───────────────────────────────────────────────────────────
+\pagestyle{fancy}
+\fancyhf{}
+\rhead{Language Theory — Práctica \#6}
+\lhead{Alejo}
+\rfoot{\thepage}
+
+% ── Title block ───────────────────────────────────────────────────────────────
+\title{
+    \Large\textbf{Artificial Intelligence as a Catalyst for\\
+    Software Development: Opportunities, Limits,\\
+    and Responsible Integration}
+    \vspace{0.4cm}\\
+    \normalsize\textit{A Technical Overview of AI-Assisted Programming}
+}
+\author{
+    Bryan Medrano
+    Alejandro Botero
+    \small Language Theory — Práctica \#6\\
+    \small \today
+}
+\date{}
+
+% ══════════════════════════════════════════════════════════════════════════════
+\begin{document}
+\maketitle
+\thispagestyle{fancy}
+
+% ── Abstract ──────────────────────────────────────────────────────────────────
+\begin{abstract}
+Artificial Intelligence (AI) tools have rapidly entered the software
+development workflow, offering assistance in code generation, debugging,
+documentation, and testing. This article analyses how modern AI systems,
+particularly large language models (LLMs), support programmers at different
+stages of the development cycle. We examine concrete tasks where AI provides
+measurable productivity gains, identify categories of tasks where human
+judgement remains indispensable, and discuss best practices for integrating
+AI tools responsibly. Our analysis concludes that AI is most effective as a
+\emph{collaborative assistant} rather than an autonomous programmer, and that
+its benefits are maximised when developers maintain a critical evaluation of
+generated output.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+% ══════════════════════════════════════════════════════════════════════════════
+\section{Introduction}
+
+The pace of software development has always been constrained by the cognitive
+load placed on individual developers: understanding requirements, translating
+them into correct code, locating and fixing defects, and maintaining living
+documentation. For decades, tooling advances such as integrated development
+environments (IDEs), version-control systems, and static analysers alleviated
+parts of this burden. The emergence of AI coding assistants represents the
+most significant shift in developer tooling since the IDE~\cite{dakhel2023}.
+
+Systems like GitHub Copilot, Amazon CodeWhisperer, and general-purpose LLMs
+such as GPT-4 and Claude can complete code snippets, generate entire
+functions from natural-language prompts, explain unfamiliar codebases, and
+suggest test cases. A 2023 study at GitHub reported that developers using
+Copilot completed tasks up to 55\% faster than a control group~\cite{peng2023}.
+
+This article is structured as follows. Section~\ref{sec:how} describes
+the underlying technology. Section~\ref{sec:tasks} surveys the specific
+programming tasks where AI adds value. Section~\ref{sec:limits} discusses
+limitations and risks. Section~\ref{sec:practice} proposes guidelines for
+responsible use. Section~\ref{sec:conclusion} concludes.
+
+% ══════════════════════════════════════════════════════════════════════════════
+\section{How AI Coding Assistants Work}
+\label{sec:how}
+
+Most modern AI programming tools are built on \emph{large language models},
+neural networks trained on billions of tokens of code and natural language.
+The training corpus typically includes public repositories (GitHub, GitLab),
+documentation sites, Stack Overflow threads, and textbooks~\cite{chen2021}.
+
+At inference time the model receives a \emph{prompt}—which may contain the
+user's partial code, a docstring, or a natural-language description—and
+produces a probability distribution over likely next tokens. By sampling
+from this distribution the model generates completions that are
+statistically consistent with patterns seen during training.
+
+Key architectural properties relevant to programming tasks include:
+\begin{itemize}[noitemsep]
+    \item \textbf{Context window:} the number of tokens the model can
+          ``see'' at once; larger windows allow reasoning over entire files
+          or even entire repositories.
+    \item \textbf{Instruction tuning:} fine-tuning on human feedback data
+          teaches the model to follow natural-language instructions and
+          produce safe, helpful outputs.
+    \item \textbf{Tool use / function calling:} newer models can invoke
+          external tools (compilers, test runners, web search) and reason
+          over the results~\cite{openai2023}.
+\end{itemize}
+
+% ══════════════════════════════════════════════════════════════════════════════
+\section{Programming Tasks Benefiting from AI Assistance}
+\label{sec:tasks}
+
+\subsection{Code Generation and Autocompletion}
+
+The most visible application is inline autocompletion. A developer begins
+typing a function signature or writes a comment describing intent, and the
+AI proposes one or more completions. Studies show that accepted suggestions
+represent 25--40\% of committed code in teams using tools like
+Copilot~\cite{ziegler2022}. Benefits are largest for:
+\begin{enumerate}[noitemsep]
+    \item Boilerplate code (CRUD operations, data classes, test fixtures).
+    \item Standard algorithm implementations (sorting, graph traversal).
+    \item Repetitive transformations (converting a function to async, adding
+          logging statements).
+\end{enumerate}
+
+\subsection{Debugging and Error Explanation}
+
+When a developer pastes a stack trace or an incorrect code block, an LLM
+can often identify the root cause, explain it in plain language, and propose
+a fix. This is particularly valuable for beginners encountering unfamiliar
+error messages, and for experts debugging code in languages or frameworks
+outside their primary expertise.
+
+\subsection{Code Review Assistance}
+
+AI tools can scan a diff and flag potential bugs, security vulnerabilities
+(e.g., SQL injection, unvalidated input), style violations, and missing edge
+cases. While they do not replace human peer review, they serve as a
+first-pass filter that catches obvious issues before human reviewers invest
+time~\cite{sobania2023}.
+
+\subsection{Documentation Generation}
+
+Writing clear documentation is time-consuming and often neglected. AI can
+generate docstrings, README sections, and inline comments from existing code
+with high accuracy. Developers still need to verify correctness, but the
+initial draft is produced in seconds.
+
+\subsection{Learning and Onboarding}
+
+AI assistants act as interactive tutors. A new team member can ask the
+assistant to explain an unfamiliar module, request analogies to known
+patterns, or generate simplified toy versions of complex subsystems. This
+accelerates onboarding significantly compared with reading static
+documentation alone.
+
+\subsection{Test Case Generation}
+
+Given a function signature and implementation, an LLM can propose unit tests,
+including boundary cases and failure scenarios that a developer might
+overlook. Automated test generation supports higher code coverage with less
+manual effort~\cite{schafer2023}.
+
+% ══════════════════════════════════════════════════════════════════════════════
+\section{Limitations and Risks}
+\label{sec:limits}
+
+Despite the compelling benefits, AI coding assistants carry important
+limitations that developers must understand.
+
+\subsection{Correctness Is Not Guaranteed}
+
+LLMs generate code by pattern matching, not by formal reasoning. Generated
+code can be syntactically valid yet semantically wrong, fail on edge cases,
+or silently produce incorrect results. Multiple studies have found that
+LLM-generated code has defect rates comparable to—or occasionally worse
+than—novice human programmers~\cite{pearce2022}.
+
+\subsection{Security Vulnerabilities}
+
+Code generated from a large corpus will reflect security anti-patterns
+present in that corpus. Pearce et al.~\cite{pearce2022} found that
+approximately 40\% of security-relevant code suggestions from Copilot
+contained vulnerabilities. Developers should never accept AI-generated code
+dealing with authentication, cryptography, or input validation without
+careful review.
+
+\subsection{Hallucination of APIs and Libraries}
+
+LLMs sometimes invent plausible-sounding but non-existent library functions
+or configuration options. A developer who blindly trusts the output may spend
+significant time debugging before discovering the function does not exist.
+
+\subsection{Intellectual Property and Licensing}
+
+AI models trained on public code may reproduce verbatim or near-verbatim
+fragments from that code, potentially carrying open-source licence
+obligations. Organisations must establish policies about reviewing
+AI-generated code for licence compliance~\cite{rahman2022}.
+
+\subsection{Over-reliance and Skill Atrophy}
+
+Heavy reliance on AI generation can discourage developers from deeply
+understanding the code they ship. This has long-term implications for
+maintainability and for the developers' own growth as engineers.
+
+% ══════════════════════════════════════════════════════════════════════════════
+\section{Guidelines for Responsible Integration}
+\label{sec:practice}
+
+Based on the opportunities and risks discussed above, we propose the following
+practical guidelines for integrating AI assistants into a professional or
+academic development workflow.
+
+\begin{enumerate}
+    \item \textbf{Treat AI output as a first draft.} Every generated snippet
+          must be read, understood, and tested before it is committed.
+          ``It compiles'' is not sufficient acceptance criteria.
+
+    \item \textbf{Never trust security-critical code without review.}
+          Authentication, authorisation, cryptography, and data-sanitisation
+          code should always be audited by a human with security expertise.
+
+    \item \textbf{Use AI to \emph{learn}, not to \emph{skip} learning.}
+          Ask the model to explain what the generated code does and why.
+          Use suggestions as a starting point for understanding, not a
+          shortcut around it.
+
+    \item \textbf{Verify API references independently.}
+          Check official documentation to confirm that suggested functions,
+          parameters, and library versions actually exist and behave as
+          described.
+
+    \item \textbf{Maintain strong test coverage.}
+          AI-generated code is no substitute for a comprehensive test suite.
+          Let the AI help generate tests, but validate that those tests
+          actually cover meaningful scenarios.
+
+    \item \textbf{Document AI assistance in code reviews.}
+          Transparency about which parts of a codebase were AI-assisted
+          helps reviewers apply appropriate scrutiny.
+\end{enumerate}
+
+% ══════════════════════════════════════════════════════════════════════════════
+\section{Conclusion}
+\label{sec:conclusion}
+
+AI coding assistants have moved from novelty to everyday tool in a short
+period of time. Their ability to accelerate boilerplate generation, surface
+bugs, explain unfamiliar code, and draft documentation is well supported by
+empirical evidence. However, their limitations—most notably in correctness,
+security, and tendency toward hallucination—mean that they function best as
+collaborative partners, not autonomous developers.
+
+The most effective developers will be those who learn to prompt AI tools
+effectively, critically evaluate their output, and use them to handle
+low-value repetitive tasks while focusing human attention on architectural
+decisions, security analysis, and the deeper understanding that produces
+maintainable software. AI does not eliminate the need for programming
+expertise; it raises the baseline productivity of those who possess it.
+
+% ══════════════════════════════════════════════════════════════════════════════
+\newpage
+\begin{thebibliography}{9}
+
+\bibitem{chen2021}
+Chen, M., Tworek, J., Jun, H., et al. (2021).
+\textit{Evaluating Large Language Models Trained on Code}.
+arXiv:2107.03374.
+
+\bibitem{peng2023}
+Peng, S., Kalliamvakou, E., Cihon, P., \& Demirer, M. (2023).
+\textit{The Impact of AI on Developer Productivity: Evidence from GitHub Copilot}.
+arXiv:2302.06590.
+
+\bibitem{dakhel2023}
+Dakhel, A.~M., Majdinasab, V., Nikanjam, A., et al. (2023).
+GitHub Copilot AI pair programmer: Asset or liability?
+\textit{Journal of Systems and Software}, \textbf{203}, 111734.
+
+\bibitem{ziegler2022}
+Ziegler, A., Kalliamvakou, E., Li, X.~A., et al. (2022).
+\textit{Productivity Assessment of Neural Code Completion}.
+DL4C Workshop at ICML 2022.
+
+\bibitem{sobania2023}
+Sobania, D., Briesch, M., Hanna, C., \& Petke, J. (2023).
+\textit{An Analysis of the Automatic Bug Fixing Performance of ChatGPT}.
+arXiv:2301.08653.
+
+\bibitem{schafer2023}
+Sch{\"a}fer, M., Nadi, S., Eghbali, A., \& Tip, F. (2023).
+\textit{An Empirical Evaluation of Using Large Language Models for Automated Unit Test Generation}.
+arXiv:2302.06527.
+
+\bibitem{pearce2022}
+Pearce, H., Ahmad, B., Tan, B., Dolan-Gavitt, B., \& Karri, R. (2022).
+Asleep at the keyboard? Assessing the security of GitHub Copilot's code contributions.
+\textit{IEEE Symposium on Security and Privacy}, pp.~754--768.
+
+\bibitem{rahman2022}
+Rahman, A., \& Devanbu, P. (2022).
+\textit{Why Security Defects Go Unnoticed during Code Reviews?}
+arXiv:2209.10471.
+
+\bibitem{openai2023}
+OpenAI. (2023).
+\textit{GPT-4 Technical Report}.
+arXiv:2303.08774.
+
+\end{thebibliography}
+
+\end{document}
